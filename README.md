@@ -48,20 +48,11 @@ O desafio abordado pelo projeto é detectar degradações da rede e transformar 
 
 O fluxo implementado é:
 
-```text
-[Simulador gNB]
-      │
-      │ gRPC streaming
-      ▼
-[gRPC Ingestion Service]
-      │
-      │ métricas contínuas
-      ▼
-[ML Service — RandomForest]
-      │
-      │ REST API
-      ▼
-[API Gateway — FastAPI]
+```mermaid
+flowchart LR
+    sim["Simulador gNB"] -->|"gRPC streaming"| ing["gRPC Ingestion Service"]
+    ing -->|"métricas contínuas"| ml["ML Service<br/>RandomForest"]
+    ml -->|"REST API"| gw["API Gateway<br/>FastAPI"]
 ```
 
 ---
@@ -106,36 +97,12 @@ O projeto busca demonstrar uma arquitetura inspirada no funcionamento de um **RI
 
 ## 🏗️ Arquitetura
 
-```text
-                    ┌──────────────────────┐
-                    │      Simulador       │
-                    │        gNB           │
-                    └──────────┬───────────┘
-                               │
-                               │ gRPC Streaming
-                               ▼
-                    ┌──────────────────────┐
-                    │  gRPC Ingestion      │
-                    │      Service         │
-                    └──────────┬───────────┘
-                               │
-                               │ Network Metrics
-                               ▼
-                    ┌──────────────────────┐
-                    │     ML Service       │
-                    │    RandomForest      │
-                    │  Real-Time Inference │
-                    └──────────┬───────────┘
-                               │
-                               │ REST
-                               ▼
-                    ┌──────────────────────┐
-                    │    API Gateway       │
-                    │       FastAPI        │
-                    └──────────┬───────────┘
-                               │
-                               ▼
-                    External Consumers
+```mermaid
+flowchart TB
+    sim["Simulador gNB"] -->|"gRPC Streaming"| ing["gRPC Ingestion Service"]
+    ing -->|"Network Metrics"| ml["ML Service<br/>RandomForest · inferência em tempo real"]
+    ml -->|"REST"| gw["API Gateway<br/>FastAPI"]
+    gw --> ext["External Consumers"]
 ```
 
 ---
@@ -189,28 +156,20 @@ Responsável por:
 
 ## ⚙️ Funcionamento
 
-```text
-Network Metrics
-      ↓
-gNB Simulator
-      ↓
-gRPC Streaming
-      ↓
-Ingestion Service
-      ↓
-Metric Pipeline
-      ↓
-Feature Extraction
-      ↓
-RandomForest
-      ↓
-Network State
-      ↓
-Recommended Action
-      ↓
-FastAPI Gateway
-      ↓
-External Consumer
+```mermaid
+flowchart TB
+    subgraph ingest["Ingestão"]
+        nm["Network Metrics"] --> gnb["gNB Simulator"] --> gs["gRPC Streaming"] --> is["Ingestion Service"]
+    end
+    subgraph mlp["Inferência"]
+        mp["Metric Pipeline"] --> fe["Feature Extraction"] --> rf["RandomForest"]
+        rf --> ns["Network State"] --> ra["Recommended Action"]
+    end
+    subgraph expo["Exposição"]
+        fg["FastAPI Gateway"] --> ec["External Consumer"]
+    end
+    is --> mp
+    ra --> fg
 ```
 
 ---
@@ -354,12 +313,12 @@ Modelos temporais mais complexos, como LSTM, poderiam ser utilizados em cenário
 
 Gráficos gerados pelos notebooks (`notebooks/`):
 
-<p align="center"><a href="confusion_matrix.png"><img src="confusion_matrix.png" width="640" alt="Matriz de confusão do RandomForest"></a><br><sub>Matriz de confusão do RandomForest</sub></p>
-<p align="center"><a href="feature_importance.png"><img src="feature_importance.png" width="640" alt="Importância das features"></a><br><sub>Importância das features</sub></p>
-<p align="center"><a href="feature_distribution.png"><img src="feature_distribution.png" width="640" alt="Distribuição das features"></a><br><sub>Distribuição das features</sub></p>
-<p align="center"><a href="realtime_stream.png"><img src="realtime_stream.png" width="640" alt="Inferência sobre o stream simulado"></a><br><sub>Inferência sobre o stream simulado</sub></p>
-<p align="center"><a href="notebooks/dashboard_v2.png"><img src="notebooks/dashboard_v2.png" width="640" alt="Dashboard da V2 (Redis Streams + Prometheus)"></a><br><sub>Dashboard da V2 (Redis Streams + Prometheus)</sub></p>
-<p align="center"><a href="notebooks/model_analysis_v2.png"><img src="notebooks/model_analysis_v2.png" width="640" alt="Análise do modelo na V2"></a><br><sub>Análise do modelo na V2</sub></p>
+<p align="center"><a href="confusion_matrix.png"><img src="confusion_matrix.png" width="100%" alt="Matriz de confusão do RandomForest"></a><br><sub>Matriz de confusão do RandomForest</sub></p>
+<p align="center"><a href="feature_importance.png"><img src="feature_importance.png" width="100%" alt="Importância das features"></a><br><sub>Importância das features</sub></p>
+<p align="center"><a href="feature_distribution.png"><img src="feature_distribution.png" width="100%" alt="Distribuição das features"></a><br><sub>Distribuição das features</sub></p>
+<p align="center"><a href="realtime_stream.png"><img src="realtime_stream.png" width="100%" alt="Inferência sobre o stream simulado"></a><br><sub>Inferência sobre o stream simulado</sub></p>
+<p align="center"><a href="notebooks/dashboard_v2.png"><img src="notebooks/dashboard_v2.png" width="100%" alt="Dashboard da V2 (Redis Streams + Prometheus)"></a><br><sub>Dashboard da V2 (Redis Streams + Prometheus)</sub></p>
+<p align="center"><a href="notebooks/model_analysis_v2.png"><img src="notebooks/model_analysis_v2.png" width="100%" alt="Análise do modelo na V2"></a><br><sub>Análise do modelo na V2</sub></p>
 
 ---
 
