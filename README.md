@@ -70,12 +70,9 @@ Dentro desse contexto:
 
 Este projeto simula conceitualmente o fluxo:
 
-```text
-E2
- ↓
-near-RT RIC / xApp
- ↓
-A1 / O1
+```mermaid
+flowchart LR
+    E2["E2"] --> RIC["near-RT RIC / xApp"] --> A1["A1 / O1"]
 ```
 
 ---
