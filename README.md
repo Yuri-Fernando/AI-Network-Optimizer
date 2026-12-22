@@ -95,11 +95,8 @@ O projeto busca demonstrar uma arquitetura inspirada no funcionamento de um **RI
 ## 🏗️ Arquitetura
 
 ```mermaid
-flowchart TB
-    sim["Simulador gNB"] -->|"gRPC Streaming"| ing["gRPC Ingestion Service"]
-    ing -->|"Network Metrics"| ml["ML Service<br/>RandomForest · inferência em tempo real"]
-    ml -->|"REST"| gw["API Gateway<br/>FastAPI"]
-    gw --> ext["External Consumers"]
+flowchart LR
+    sim["Simulador gNB"] -->|"gRPC Streaming"| ing["gRPC Ingestion Service"] -->|"Network Metrics"| ml["ML Service<br/>RandomForest · inferência em tempo real"] -->|"REST"| gw["API Gateway<br/>FastAPI"] --> ext["External Consumers"]
 ```
 
 ---
@@ -156,17 +153,19 @@ Responsável por:
 ```mermaid
 flowchart TB
     subgraph ingest["Ingestão"]
+        direction LR
         nm["Network Metrics"] --> gnb["gNB Simulator"] --> gs["gRPC Streaming"] --> is["Ingestion Service"]
     end
     subgraph mlp["Inferência"]
+        direction LR
         mp["Metric Pipeline"] --> fe["Feature Extraction"] --> rf["RandomForest"]
         rf --> ns["Network State"] --> ra["Recommended Action"]
     end
     subgraph expo["Exposição"]
+        direction LR
         fg["FastAPI Gateway"] --> ec["External Consumer"]
     end
-    is --> mp
-    ra --> fg
+    ingest --> mlp --> expo
 ```
 
 ---
@@ -463,52 +462,19 @@ kubectl port-forward svc/api-gateway-service 8000:80 -n ai-network
 ## 📁 Estrutura do repositório
 
 ```text
-ai-network-optimizer/
-│
+AI-Network-Optimizer/
 ├── services/
-│   ├── grpc-ingestion/
-│   │   ├── app/
-│   │   │   ├── server.py
-│   │   │   ├── simulator.py
-│   │   │   └── proto/
-│   │   │       └── metrics.proto
-│   │   ├── Dockerfile
-│   │   └── requirements.txt
-│   │
-│   ├── ml-service/
-│   │   ├── app/
-│   │   │   ├── model.py
-│   │   │   ├── trainer.py
-│   │   │   └── inference.py
-│   │   ├── Dockerfile
-│   │   └── requirements.txt
-│   │
-│   └── api-gateway/
-│       ├── app/
-│       │   ├── main.py
-│       │   └── routes.py
-│       ├── Dockerfile
-│       └── requirements.txt
-│
-├── infra/
-│   ├── docker-compose.yml
-│   └── k8s/
-│       ├── namespace.yaml
-│       ├── grpc-deployment.yaml
-│       ├── ml-deployment.yaml
-│       ├── api-deployment.yaml
-│       ├── services.yaml
-│       └── hpa.yaml
-│
-├── notebooks/
-│   └── ai_network_optimizer.ipynb
-│
-├── shared/
-│   └── schemas/
-│       └── metric_schema.py
-│
-└── README.md
+│   ├── grpc-ingestion/     # servidor gRPC + simulador de métricas (metrics.proto)
+│   ├── ml-service/         # treino, modelo e inferência (cliente gRPC)
+│   └── api-gateway/        # API REST de consulta
+├── infra/                  # docker-compose.yml · k8s/ (deployments, services, HPA)
+├── shared/schemas/         # schema comum das métricas
+├── notebooks/              # notebooks v1/v2 e gráficos do modelo
+├── docs/decisions/         # ADR-001 a ADR-004
+└── EXPLICAÇÃO.md · LICENSE · README.md · *.png (gráficos do README)
 ```
+
+Não versionado (ver [`.gitignore`](.gitignore)): modelos treinados (`*.pkl`, `*.joblib`, `*.h5`, `*.pt`, `*.onnx`), stubs gerados `*_pb2`, caches Python, ambientes virtuais, logs, `.env` e segredos do Kubernetes (`*-secret.yaml`).
 
 ---
 
