@@ -95,8 +95,18 @@ O projeto busca demonstrar uma arquitetura inspirada no funcionamento de um **RI
 ## 🏗️ Arquitetura
 
 ```mermaid
-flowchart LR
-    sim["Simulador gNB"] -->|"gRPC Streaming"| ing["gRPC Ingestion Service"] -->|"Network Metrics"| ml["ML Service<br/>RandomForest · inferência em tempo real"] -->|"REST"| gw["API Gateway<br/>FastAPI"] --> ext["External Consumers"]
+flowchart TB
+    subgraph R1[" "]
+        direction LR
+        sim["Simulador gNB"] -->|"gRPC Streaming"| ing["gRPC Ingestion Service"] -->|"Network Metrics"| ml["ML Service<br/>RandomForest · inferência em tempo real"]
+    end
+    subgraph R2[" "]
+        direction LR
+        gw["API Gateway<br/>FastAPI"] --> ext["External Consumers"]
+    end
+    R1 -->|"REST"| R2
+    style R1 fill:none,stroke:none
+    style R2 fill:none,stroke:none
 ```
 
 ---
